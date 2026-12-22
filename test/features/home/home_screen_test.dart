@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:ebb/data/database.dart';
 import 'package:ebb/data/enums.dart';
+import 'package:ebb/data/local_settings.dart';
 import 'package:ebb/data/seed/categories.dart';
 import 'package:ebb/features/subscriptions/data/tag_repository.dart';
 import 'package:ebb/features/subscriptions/ui/edit/edit_subscription_screen.dart';
@@ -147,16 +148,21 @@ void main() {
     await unmountEbb(tester);
   });
 
-  testWidgets('search narrows the tab by name, category or tag', (
+  testWidgets('search narrows the tab by name, plan, category or tag', (
     tester,
   ) async {
     final tag = await tester.runAsync(() => TagRepository(db).create('家庭共享'));
     await seedSubscriptions(tester, db, [
-      seedable('Stream').copyWith(categoryId: Value(categoryIdOf('video'))),
+      seedable('Stream').copyWith(
+        description: const Value('家庭组 4K'),
+        categoryId: Value(categoryIdOf('video')),
+      ),
       seedable('Music'),
     ]);
     await seedSubscriptions(tester, db, [seedable('Disk')], tagIds: {tag!});
     await pumpEbb(tester, db);
+
+    expect(find.text('家庭组 4K'), findsOneWidget);
 
     await tester.tap(find.byTooltip('搜索'));
     await tester.pumpAndSettle();
@@ -168,11 +174,15 @@ void main() {
     await type('STR');
     expect(find.text('Stream'), findsOneWidget);
     expect(find.text('Music'), findsNothing);
+    await type('4k');
+    expect(find.text('Stream'), findsOneWidget);
+    expect(find.text('Music'), findsNothing);
     await type('视频');
     expect(find.text('Stream'), findsOneWidget);
     await type('家庭');
     expect(find.text('Disk'), findsOneWidget);
-    expect(find.text('Stream'), findsNothing);
+    expect(find.text('Stream'), findsOneWidget);
+    expect(find.text('Music'), findsNothing);
     await type('nothing');
     expect(find.text('没有匹配的订阅'), findsOneWidget);
     expect(find.text('¥36.00'), findsOneWidget, reason: 'totals unfiltered');
@@ -181,6 +191,22 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(TextField), findsNothing);
     expect(find.text('Music'), findsOneWidget);
+    await unmountEbb(tester);
+  });
+
+  testWidgets('hides the plan on home when showPlanInList is off', (
+    tester,
+  ) async {
+    await seedSubscriptions(tester, db, [
+      seedable('Stream').copyWith(description: const Value('标准套餐')),
+    ]);
+    await tester.runAsync(
+      () => LocalSettings(db).setShowPlanInList(false),
+    );
+    await pumpEbb(tester, db);
+
+    expect(find.text('Stream'), findsOneWidget);
+    expect(find.text('标准套餐'), findsNothing);
     await unmountEbb(tester);
   });
 }

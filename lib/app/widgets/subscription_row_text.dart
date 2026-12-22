@@ -16,6 +16,7 @@ class SubscriptionRowText extends StatelessWidget {
   const SubscriptionRowText({
     super.key,
     required this.name,
+    this.plan,
     this.badge,
     required this.sub,
     this.subColor,
@@ -24,6 +25,7 @@ class SubscriptionRowText extends StatelessWidget {
   });
 
   final String name;
+  final String? plan;
   final StatusBadge? badge;
   final String sub;
   final Color? subColor;
@@ -58,6 +60,7 @@ class SubscriptionRowText extends StatelessWidget {
                       ?badge,
                     ],
                   ),
+                  if (plan != null) _oneLine(plan!, small),
                   _oneLine(sub, subStyle),
                 ],
               ),

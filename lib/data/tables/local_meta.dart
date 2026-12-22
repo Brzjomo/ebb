@@ -50,4 +50,7 @@ abstract final class LocalMetaKeys {
 
   /// The version whose home hint the user closed.
   static const updateDismissedVersion = 'update_dismissed_version';
+
+  /// `true` / `false`: whether the home list shows each subscription's plan.
+  static const showPlanInList = 'show_plan_in_list';
 }

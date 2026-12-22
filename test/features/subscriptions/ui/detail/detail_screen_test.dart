@@ -36,6 +36,7 @@ void main() {
           currency: 'USD',
           next: inDays(11),
         ).copyWith(
+          description: const Value('家庭组 2TB'),
           myShareMinor: const Value(516),
           categoryId: Value(categoryIdOf('video')),
           account: const Value('me@example.com'),
@@ -47,6 +48,9 @@ void main() {
     await open(tester, 'Flix');
 
     expect(find.byType(BottomTabs), findsNothing);
+    expect(find.text('家庭组 2TB · 视频'), findsOneWidget);
+    expect(find.text('套餐'), findsOneWidget);
+    expect(find.text('家庭组 2TB'), findsOneWidget);
     expect(find.text('我的份额'), findsOneWidget);
     expect(find.text('\$5.16 / 月', findRichText: true), findsOneWidget);
     expect(find.text('总价 \$15.49 / 月'), findsOneWidget);
@@ -56,7 +60,7 @@ void main() {
     expect(find.text('提前 2 天 · 08:00'), findsOneWidget);
     expect(find.text('付款记录 · 我的份额'), findsOneWidget);
     expect(find.text('还没有付款记录'), findsOneWidget);
-    expect(find.text('视频'), findsNWidgets(2), reason: 'header and info');
+    expect(find.text('视频'), findsOneWidget, reason: 'info');
     expect(find.text('me@example.com'), findsOneWidget);
     expect(find.text('家庭共享'), findsOneWidget);
 

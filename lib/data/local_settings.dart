@@ -102,6 +102,18 @@ class LocalSettings {
   Future<void> setLastBackupAt(DateTime at) =>
       _db.writeMeta(LocalMetaKeys.lastBackupAt, at.toUtc().toIso8601String());
 
+  /// Whether the home list shows each subscription's plan (`description`);
+  /// on by default.
+  Stream<bool> watchShowPlanInList() => _db
+      .watchMeta(LocalMetaKeys.showPlanInList)
+      .map((value) => value != 'false');
+
+  Future<bool> showPlanInList() async =>
+      await _db.readMeta(LocalMetaKeys.showPlanInList) != 'false';
+
+  Future<void> setShowPlanInList(bool on) =>
+      _db.writeMeta(LocalMetaKeys.showPlanInList, '$on');
+
   Future<int> _readInt(String key, int fallback) async =>
       int.tryParse(await _db.readMeta(key) ?? '') ?? fallback;
 }

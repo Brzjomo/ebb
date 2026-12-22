@@ -11,14 +11,15 @@ import 'detail_line.dart';
 /// Whether [entry] has any of what [DetailInfo] shows.
 bool hasDetailInfo(SubscriptionEntry entry) {
   final s = entry.subscription;
-  return entry.category != null ||
+  return (s.description?.trim().isNotEmpty ?? false) ||
+      entry.category != null ||
       entry.paymentMethod != null ||
       (s.account?.isNotEmpty ?? false) ||
       entry.tags.isNotEmpty ||
       (s.notes?.isNotEmpty ?? false);
 }
 
-/// Category, payment method, account, tags and notes; only those set.
+/// Plan, category, payment method, account, tags and notes; only those set.
 class DetailInfo extends StatelessWidget {
   const DetailInfo({super.key, required this.entry});
 
@@ -30,7 +31,10 @@ class DetailInfo extends StatelessWidget {
     final c = context.colors;
     final s = entry.subscription;
     final category = entry.category;
+    final plan = s.description?.trim();
     final lines = [
+      if (plan != null && plan.isNotEmpty)
+        DetailLine(l10n.detailPlan, value: plan),
       if (category != null)
         DetailLine(
           l10n.detailCategoryName,

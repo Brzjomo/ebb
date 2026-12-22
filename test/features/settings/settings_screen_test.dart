@@ -25,7 +25,7 @@ void main() {
   testWidgets('shows every section with its current values', (tester) async {
     await pumpScreens(tester, db, calls);
 
-    for (final title in ['设置', '提醒', '货币与汇率', '整理', '数据', '关于']) {
+    for (final title in ['设置', '提醒', '货币与汇率', '整理', '显示', '数据', '关于']) {
       expect(find.text(title), findsOneWidget);
     }
     expect(find.text('3 天'), findsOneWidget);
@@ -40,6 +40,25 @@ void main() {
     expect(valueIn('标签', '0'), findsOneWidget);
     expect(find.text('0.2.0'), findsOneWidget);
     expect(find.text('GPL-3.0'), findsOneWidget);
+    expect(find.text('Brzjomo/ebb'), findsOneWidget);
+    expect(find.text('Brzjomo'), findsOneWidget);
+    expect(find.text('unofn/ebb'), findsOneWidget);
+    expect(find.text('Uno (unofn)'), findsOneWidget);
+    await unmountScreens(tester);
+  });
+
+  testWidgets('show plan switch persists to LocalSettings', (tester) async {
+    await pumpScreens(tester, db, calls);
+    final toggle = find.descendant(
+      of: row('首页显示套餐').first,
+      matching: find.byType(Switch),
+    );
+    expect(tester.widget<Switch>(toggle).value, isTrue);
+
+    await tester.tap(find.text('首页显示套餐'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<Switch>(toggle).value, isFalse);
+    expect(await tester.runAsync(LocalSettings(db).showPlanInList), isFalse);
     await unmountScreens(tester);
   });
 

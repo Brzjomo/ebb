@@ -9,6 +9,7 @@ import '../../app/theme/ebb_colors.dart';
 import '../../app/widgets/subscription_row.dart';
 import '../../data/database.dart';
 import '../presets/service_tile.dart';
+import '../settings/settings_providers.dart';
 import '../subscriptions/domain/subscription_state.dart';
 import 'row_actions.dart';
 import 'row_badge.dart';
@@ -35,10 +36,16 @@ class HomeRow extends ConsumerWidget {
     final s = subscription;
     final c = context.colors;
     final today = texts.today;
+    final showPlan = ref.watch(showPlanInListProvider).value ?? true;
+    final rawPlan = s.description?.trim();
+    final plan = showPlan && rawPlan != null && rawPlan.isNotEmpty
+        ? rawPlan
+        : null;
     final row = Material(
       color: selected ? c.surface2 : Colors.transparent,
       child: SubscriptionRow(
         name: s.name,
+        plan: plan,
         tile: ServiceTile(name: s.name, rgb: s.color),
         badge: rowBadge(context.l10n, s, today),
         sub: texts.sub(s),

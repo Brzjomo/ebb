@@ -24,6 +24,9 @@ class DetailHeader extends StatelessWidget {
       null => null,
       final cat => categoryLabel(context.l10n, cat),
     };
+    final rawPlan = s.description?.trim();
+    final plan = rawPlan == null || rawPlan.isEmpty ? null : rawPlan;
+    final subtitle = [?plan, ?category].join(' · ');
     return Row(
       spacing: 14,
       children: [
@@ -34,9 +37,11 @@ class DetailHeader extends StatelessWidget {
             spacing: 2,
             children: [
               Text(s.name, style: Theme.of(context).textTheme.titleMedium),
-              if (category != null)
+              if (subtitle.isNotEmpty)
                 Text(
-                  category,
+                  subtitle,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: EbbType.small.copyWith(color: context.colors.ink2),
                 ),
             ],

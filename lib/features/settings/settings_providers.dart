@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../app/providers/job_providers.dart';
@@ -81,3 +82,9 @@ Stream<Set<String>> usedCurrencies(Ref ref) => ref
         for (final entry in entries) entry.subscription.currency.toUpperCase(),
       },
     );
+
+// 手写而不用 @riverpod：避免为了单个布尔流重跑 build_runner。
+/// Whether the home list shows each subscription's plan; on by default.
+final showPlanInListProvider = StreamProvider.autoDispose<bool>(
+  (ref) => ref.watch(localSettingsProvider).watchShowPlanInList(),
+);

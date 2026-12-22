@@ -67,12 +67,16 @@ void main() {
     await pumpScreens(tester, db, calls);
     final settings = UpdateSettings(db);
 
+    final toggle = find.descendant(
+      of: row('自动检查新版本'),
+      matching: find.byType(Switch),
+    );
     expect(find.text('每天最多一次，只连接 GitHub'), findsOneWidget);
-    expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
+    expect(tester.widget<Switch>(toggle).value, isTrue);
 
-    await tester.tap(find.byType(Switch));
+    await tester.tap(toggle);
     await tester.pumpAndSettle();
-    expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
+    expect(tester.widget<Switch>(toggle).value, isFalse);
     expect(await tester.runAsync(settings.enabled), isFalse);
     expect(calls.updateChecks, 0);
     // 关着就不提示可更新。
@@ -80,7 +84,7 @@ void main() {
 
     await tester.tap(find.text('自动检查新版本'));
     await tester.pumpAndSettle();
-    expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
+    expect(tester.widget<Switch>(toggle).value, isTrue);
     expect(await tester.runAsync(settings.enabled), isTrue);
     await tester.runAsync(() => Future<void>.delayed(Duration.zero));
     expect(calls.forcedUpdateChecks, 1);

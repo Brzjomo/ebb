@@ -17,7 +17,7 @@ import 'row_texts.dart';
 import 'segment_empty.dart';
 
 /// The tabs (upcoming, all, one-time, archived) and the selected tab's
-/// cards of rows, narrowed to the search (name, category, tags).
+/// cards of rows, narrowed to the search (name, plan, category, tags).
 class HomeSegmentList extends ConsumerWidget {
   const HomeSegmentList({
     super.key,
@@ -48,6 +48,7 @@ class HomeSegmentList extends ConsumerWidget {
       (e) => matchesSearch(
         query,
         name: e.subscription.name,
+        plan: e.subscription.description,
         category: e.category == null ? null : categoryLabel(l10n, e.category!),
         tags: [for (final tag in e.tags) tag.name],
       ),

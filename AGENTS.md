@@ -44,6 +44,7 @@ PRD 或设计稿与本文件冲突时，以 PRD 和设计稿为准，并提醒�
 | 官网字体 | `site/fonts/` 的 woff2 由 App 字体子集化而来，Noto Sans SC 只含网页现有的字；改了官网中文文案要重跑 `tool/fonts/build_site_fonts.py` |
 | 代码生成 | `*.g.dart`、`*.freezed.dart`、l10n 生成文件不进 git，构建前跑 `dart run build_runner build` |
 | 检查 | 测试用 `flutter test`（`dart test` 因依赖冲突装不上）；`flutter analyze` 之外还要跑 `dart analyze`，riverpod_lint 只在后者报告 |
+| Android 打包 | Windows 下仓库与 Pub 缓存不在同一盘符（如 `G:\` 与 `C:\`）时，Kotlin 增量缓存会报 `different roots` 失败；本机打包加 `--android-project-arg=kotlin.incremental=false`（不改 `android/gradle.properties`） |
 
 ## 产品规则（容易做错）
 

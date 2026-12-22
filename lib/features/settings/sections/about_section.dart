@@ -9,10 +9,11 @@ import '../widgets/settings_row.dart';
 import 'update_check_row.dart';
 import 'version_row.dart';
 
-final sourceUrl = Uri.parse('https://github.com/unofn/ebb');
+final sourceUrl = Uri.parse('https://github.com/Brzjomo/ebb');
+final upstreamUrl = Uri.parse('https://github.com/unofn/ebb');
 
 /// Version (and a newer one, if found), whether to look for new ones,
-/// license and where the source lives.
+/// license, source repositories and author attribution.
 class AboutSection extends ConsumerWidget {
   const AboutSection({super.key});
 
@@ -37,8 +38,26 @@ class AboutSection extends ConsumerWidget {
         ),
         SettingsRow(
           label: l10n.settingsSource,
+          hint: 'Brzjomo/ebb',
           value: 'GitHub',
           onTap: () => launchUrl(sourceUrl),
+        ),
+        SettingsRow(
+          label: l10n.settingsForkAuthor,
+          hint: 'brzjomo@gmail.com',
+          value: 'Brzjomo',
+          chevron: false,
+        ),
+        SettingsRow(
+          label: l10n.settingsUpstreamRepo,
+          hint: 'unofn/ebb',
+          value: 'GitHub',
+          onTap: () => launchUrl(upstreamUrl),
+        ),
+        SettingsRow(
+          label: l10n.settingsOriginalAuthor,
+          value: 'Uno (unofn)',
+          chevron: false,
         ),
       ],
     );

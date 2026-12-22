@@ -5,12 +5,14 @@ void main() {
   bool finds(String query) => matchesSearch(
     query,
     name: 'Netflix 标准',
+    plan: '家庭组 4K',
     category: '视频',
     tags: ['家庭共享', 'Shared'],
   );
 
-  test('finds by name, category or tag', () {
+  test('finds by name, plan, category or tag', () {
     expect(finds('flix'), isTrue);
+    expect(finds('4k'), isTrue);
     expect(finds('视频'), isTrue);
     expect(finds('家庭'), isTrue);
     expect(finds('shared'), isTrue);

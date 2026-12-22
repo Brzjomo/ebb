@@ -10,6 +10,7 @@ class SubscriptionRow extends StatelessWidget {
   const SubscriptionRow({
     super.key,
     required this.name,
+    this.plan,
     this.rgb,
     this.tile,
     this.badge,
@@ -22,6 +23,7 @@ class SubscriptionRow extends StatelessWidget {
   });
 
   final String name;
+  final String? plan;
 
   /// Brand color, 0xRRGGBB.
   final int? rgb;
@@ -50,6 +52,7 @@ class SubscriptionRow extends StatelessWidget {
             Expanded(
               child: SubscriptionRowText(
                 name: name,
+                plan: plan,
                 badge: badge,
                 sub: sub,
                 subColor: subColor,

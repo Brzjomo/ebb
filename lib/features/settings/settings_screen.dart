@@ -5,6 +5,7 @@ import '../../app/widgets/content_width.dart';
 import 'sections/about_section.dart';
 import 'sections/currency_section.dart';
 import 'sections/data_section.dart';
+import 'sections/display_section.dart';
 import 'sections/organize_section.dart';
 import 'sections/reminder_section.dart';
 
@@ -29,6 +30,7 @@ class SettingsScreen extends StatelessWidget {
               ReminderSection(),
               CurrencySection(),
               OrganizeSection(),
+              DisplaySection(),
               DataSection(),
               AboutSection(),
             ]) ...[const SizedBox(height: 20), section],
