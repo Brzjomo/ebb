@@ -40,7 +40,7 @@ void main() {
     await cacheRelease('0.2.0');
     await pumpScreens(tester, db, calls);
 
-    expect(find.text('0.2.0'), findsOneWidget);
+    expect(find.text('0.2.0 (7)'), findsOneWidget);
     expect(find.textContaining('可更新'), findsNothing);
     expect(find.textContaining('当前'), findsNothing);
     expect(chevronIn('版本'), findsNothing);
@@ -53,7 +53,7 @@ void main() {
     await cacheRelease('0.3.0');
     await pumpScreens(tester, db, calls);
 
-    expect(find.text('当前 0.2.0'), findsOneWidget);
+    expect(find.text('当前 0.2.0 (7)'), findsOneWidget);
     final value = tester.widget<Text>(find.text('0.3.0 可更新'));
     expect(value.style?.fontWeight, FontWeight.w600);
     expect(chevronIn('版本'), findsOneWidget);

@@ -38,7 +38,7 @@ void main() {
     expect(valueIn('品类', '27'), findsOneWidget);
     expect(valueIn('支付方式', '0'), findsOneWidget);
     expect(valueIn('标签', '0'), findsOneWidget);
-    expect(find.text('0.2.0'), findsOneWidget);
+    expect(find.text('0.2.0 (7)'), findsOneWidget);
     expect(find.text('GPL-3.0'), findsOneWidget);
     expect(find.text('Brzjomo/ebb'), findsOneWidget);
     expect(find.text('Brzjomo'), findsOneWidget);

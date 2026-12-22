@@ -270,6 +270,19 @@ void main() {
       ),
       findsOneWidget,
     );
+    final headerRect = tester.getRect(
+      find.descendant(
+        of: find.byType(DetailPayments),
+        matching: find.byType(SectionAddHeader),
+      ),
+    );
+    final buttonRect = tester.getRect(
+      find.descendant(
+        of: find.byType(SectionAddHeader),
+        matching: find.byType(AddButton),
+      ),
+    );
+    expect(buttonRect.right, headerRect.right);
     expect(
       find.descendant(
         of: find.byType(DetailPayments),

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -16,6 +17,18 @@ part 'update_providers.g.dart';
 @Riverpod(keepAlive: true)
 Future<String> appVersion(Ref ref) async =>
     (await PackageInfo.fromPlatform()).version;
+
+// 手写而不用 @riverpod：避免重跑 build_runner。
+/// The app's build number, e.g. `7` (empty when unavailable).
+final appBuildNumberProvider = FutureProvider<String>(
+  (ref) async => (await PackageInfo.fromPlatform()).buildNumber,
+);
+
+/// Formats [version] with [buildNumber] for display, e.g. `0.2.0 (7)`.
+String versionLabel(String version, String buildNumber) =>
+    version.isEmpty || buildNumber.isEmpty
+    ? version
+    : '$version ($buildNumber)';
 
 @Riverpod(keepAlive: true)
 UpdateSettings updateSettings(Ref ref) =>

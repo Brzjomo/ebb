@@ -28,27 +28,33 @@ class SectionAddHeader extends StatelessWidget {
       crossAxisAlignment: onAdd == null
           ? CrossAxisAlignment.start
           : CrossAxisAlignment.center,
+      spacing: 8,
       children: [
-        Flexible(
-          child: Padding(
-            padding: const EdgeInsets.only(left: 4),
-            child: Text(
-              title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: style.copyWith(color: c.ink2),
-            ),
+        Expanded(
+          child: Row(
+            children: [
+              Flexible(
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 4),
+                  child: Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: style.copyWith(color: c.ink2),
+                  ),
+                ),
+              ),
+              if (count case final count?)
+                Padding(
+                  padding: const EdgeInsets.only(left: 8),
+                  child: Text(
+                    count,
+                    style: EbbType.small.tabular.copyWith(color: c.ink2),
+                  ),
+                ),
+            ],
           ),
         ),
-        if (count case final count?)
-          Padding(
-            padding: const EdgeInsets.only(left: 8),
-            child: Text(
-              count,
-              style: EbbType.small.tabular.copyWith(color: c.ink2),
-            ),
-          ),
-        const Spacer(),
         if (onAdd case final onAdd?)
           AddButton(label: addLabel, onPressed: onAdd),
       ],

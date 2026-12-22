@@ -110,6 +110,7 @@ Future<GoRouter> pumpScreens(
           return calls.canOpenSettings;
         }),
         appVersionProvider.overrideWith((ref) async => '0.2.0'),
+        appBuildNumberProvider.overrideWith((ref) async => '7'),
         exportFilePickerProvider.overrideWithValue(
           () async => const ExportFile(name: 'backup.txt', text: ''),
         ),

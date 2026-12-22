@@ -20,7 +20,10 @@ class AboutSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final version = ref.watch(appVersionProvider).value ?? '';
+    final version = versionLabel(
+      ref.watch(appVersionProvider).value ?? '',
+      ref.watch(appBuildNumberProvider).value ?? '',
+    );
     return CardSection(
       title: l10n.settingsAbout,
       children: [

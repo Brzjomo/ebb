@@ -25,6 +25,7 @@ void main() {
           ),
         ),
         appVersionProvider.overrideWith((ref) async => '0.2.0'),
+        appBuildNumberProvider.overrideWith((ref) async => '7'),
       ],
     );
 
