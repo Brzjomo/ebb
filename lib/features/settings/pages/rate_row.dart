@@ -10,7 +10,7 @@ import '../rate_text.dart';
 import '../widgets/settings_row.dart';
 
 /// One currency's rate in the base currency; a tap sets a manual rate or
-/// clears it. Currencies without a cached rate cannot be set.
+/// clears it, even before rates have ever been fetched.
 class RateRow extends ConsumerWidget {
   const RateRow({super.key, required this.code, required this.rates});
 
@@ -28,14 +28,14 @@ class RateRow extends ConsumerWidget {
       value: rate == null
           ? l10n.settingsRateMissing
           : l10n.settingsRateValue(code, baseUnitsText(rate), rates.base),
-      onTap: rate == null ? null : () => _edit(context, ref, rate, manual),
+      onTap: () => _edit(context, ref, rate, manual),
     );
   }
 
   Future<void> _edit(
     BuildContext context,
     WidgetRef ref,
-    Decimal rate,
+    Decimal? rate,
     bool manual,
   ) async {
     final l10n = context.l10n;
@@ -43,7 +43,7 @@ class RateRow extends ConsumerWidget {
       context,
       title: '${l10n.settingsManualRates} · $code',
       label: l10n.settingsRateValue(code, '?', rates.base),
-      initial: baseUnitsText(rate),
+      initial: rate == null ? '' : baseUnitsText(rate),
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
       clearLabel: manual ? l10n.settingsRateClear : null,
       validate: (text) =>

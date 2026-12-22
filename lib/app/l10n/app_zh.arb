@@ -1491,7 +1491,7 @@
   },
   "settingsRateManual": "手动",
   "settingsRateMissing": "暂无汇率",
-  "settingsRatesMissingNote": "没有汇率的币种，要等联网获取到汇率后才能手动设置。",
+  "settingsRatesMissingNote": "没有汇率的币种也可以点按手动设置。",
   "settingsRateInvalid": "请输入大于 0 的数字",
   "settingsRateClear": "清除手动汇率",
   "settingsAdd": "新增",

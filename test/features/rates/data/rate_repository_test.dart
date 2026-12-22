@@ -43,7 +43,7 @@ void main() {
   test('an override wins and survives the next fetch', () async {
     await save(table('CNY', {'USD': '0.1404'}));
     final override = Decimal.parse('0.14');
-    expect(await rates.setOverride('CNY', 'USD', override), isTrue);
+    await rates.setOverride('CNY', 'USD', override);
     expect((await rates.current('CNY')).rateOf('USD'), override);
 
     await save(table('CNY', {'USD': '0.1410'}));
@@ -55,9 +55,38 @@ void main() {
     expect((await rates.current('CNY')).rateOf('USD'), Decimal.parse('0.141'));
   });
 
-  test('overriding a currency without a cached rate does nothing', () async {
-    expect(await rates.setOverride('CNY', 'EUR', Decimal.one), isFalse);
-    expect((await rates.current('CNY')).overrides, isEmpty);
+  test(
+    'overriding a currency without a cached rate inserts a placeholder',
+    () async {
+      final manual = Decimal.parse('0.125');
+      await rates.setOverride('CNY', 'EUR', manual);
+
+      final current = await rates.current('CNY');
+      expect(current.rateOf('EUR'), manual);
+      expect(current.overrides['EUR'], manual);
+      expect(await settings.ratesFetchedAt(), isNull);
+      expect(await rates.needsRefresh(fetchedAt), isTrue);
+
+      await rates.clearOverride('CNY', 'EUR');
+      final cleared = await rates.current('CNY');
+      expect(cleared.rateOf('EUR'), isNull);
+      expect(cleared.overrides, isEmpty);
+      expect(await db.select(db.cachedRates).get(), isEmpty);
+    },
+  );
+
+  test('a fetch replaces the placeholder rate while keeping the override', () async {
+    final manual = Decimal.parse('0.125');
+    await rates.setOverride('CNY', 'EUR', manual);
+    await save(table('CNY', {'EUR': '0.13'}));
+
+    final current = await rates.current('CNY');
+    expect(current.rates['EUR'], Decimal.parse('0.13'));
+    expect(current.overrides['EUR'], manual);
+    expect(current.rateOf('EUR'), manual);
+
+    await rates.clearOverride('CNY', 'EUR');
+    expect((await rates.current('CNY')).rateOf('EUR'), Decimal.parse('0.13'));
   });
 
   test('a fetch for another base replaces the old table', () async {

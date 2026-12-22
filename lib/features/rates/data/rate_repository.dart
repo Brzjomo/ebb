@@ -17,6 +17,9 @@ class RateRepository {
   /// Rates older than this are fetched again (at most once a day).
   static const maxAge = Duration(hours: 24);
 
+  /// Marker fetch time for a row that only exists to hold a manual rate.
+  static final manualOnlyFetchedAt = DateTime.utc(1970);
+
   /// Replaces the cache with [fetched]: other bases and currencies the API
   /// no longer lists go; overrides of the rest survive.
   Future<void> save(FetchedRates fetched) => _db.transaction(() async {
@@ -50,13 +53,40 @@ class RateRepository {
   Stream<ExchangeRates> watch(String base) =>
       _query(base).watch().map((rows) => _toRates(base, rows));
 
-  /// Uses [rate] for [currency] until cleared; returns false when no rate
-  /// for it is cached (nothing to override).
-  Future<bool> setOverride(String base, String currency, Decimal rate) async =>
-      await _update(base, currency, Value(rate.toString())) > 0;
+  /// Uses [rate] for [currency] until cleared. When no rate is cached yet,
+  /// inserts a placeholder row with [manualOnlyFetchedAt] so the next fetch
+  /// replaces its fetched rate while keeping the override.
+  Future<void> setOverride(String base, String currency, Decimal rate) {
+    final override = Value<String?>(rate.toString());
+    return _db
+        .into(_db.cachedRates)
+        .insert(
+          CachedRatesCompanion.insert(
+            base: base,
+            currency: currency,
+            rate: rate.toString(),
+            fetchedAt: manualOnlyFetchedAt,
+            overrideRate: override,
+          ),
+          onConflict: DoUpdate(
+            (_) => CachedRatesCompanion(overrideRate: override),
+          ),
+        );
+  }
 
+  /// Clears the manual rate for [currency]; drops a placeholder row that has
+  /// never had a fetched rate.
   Future<void> clearOverride(String base, String currency) =>
-      _update(base, currency, const Value(null));
+      _db.transaction(() async {
+        await (_db.delete(_db.cachedRates)..where(
+              (r) =>
+                  r.base.equals(base) &
+                  r.currency.equals(currency) &
+                  r.fetchedAt.equals(manualOnlyFetchedAt),
+            ))
+            .go();
+        await _update(base, currency, const Value(null));
+      });
 
   /// Whether to fetch: never fetched, last fetch [maxAge] ago or more, or
   /// nothing cached for the current base currency (it changed).

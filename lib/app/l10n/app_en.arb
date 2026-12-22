@@ -545,7 +545,7 @@
   "settingsRateValue": "1 {currency} = {rate} {base}",
   "settingsRateManual": "Manual",
   "settingsRateMissing": "No rate yet",
-  "settingsRatesMissingNote": "Currencies without a rate can be set by hand once rates have been fetched.",
+  "settingsRatesMissingNote": "Currencies without a rate can still be set by hand.",
   "settingsRateInvalid": "Enter a number above 0",
   "settingsRateClear": "Clear manual rate",
   "settingsAdd": "Add",

@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../../data/database.dart';
+import 'rate_repository.dart';
 
 /// A rate the user set by hand: 1 [base] = [overrideRate] [currency], a
 /// decimal string as in `exchange_rates`.
@@ -46,7 +47,7 @@ extension ManualRates on AppDatabase {
           base: rate.base,
           currency: rate.currency,
           rate: rate.overrideRate,
-          fetchedAt: DateTime.utc(1970),
+          fetchedAt: RateRepository.manualOnlyFetchedAt,
           overrideRate: override,
         ),
         onConflict: DoUpdate(

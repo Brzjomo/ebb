@@ -58,7 +58,7 @@ void main() {
     await tapAndSettle(tester, find.text('手动汇率'));
     expect(find.text('1 USD = 7.10 CNY'), findsOneWidget);
     expect(find.text('暂无汇率'), findsOneWidget, reason: 'GBP not cached');
-    expect(find.text('没有汇率的币种，要等联网获取到汇率后才能手动设置。'), findsOneWidget);
+    expect(find.text('没有汇率的币种也可以点按手动设置。'), findsOneWidget);
     expect(find.text('CNY'), findsNothing, reason: 'the base needs no rate');
 
     await tapAndSettle(tester, find.text('1 USD = 7.10 CNY'));
@@ -79,6 +79,31 @@ void main() {
     await tapAndSettle(tester, find.text('1 USD = 7.20 CNY'));
     await tapAndSettle(tester, find.text('清除手动汇率'));
     expect(find.text('1 USD = 7.10 CNY'), findsOneWidget);
+    expect(find.text('手动'), findsNothing);
+    await unmountScreens(tester);
+  });
+
+  testWidgets('manual rate can be entered before any fetch and cleared back', (
+    tester,
+  ) async {
+    await SubscriptionRepository(db).create(
+      fakeSubscriptionDraft('Fake USD').copyWith(currency: const Value('USD')),
+    );
+    await pumpScreens(tester, db, calls, location: '/settings/rates');
+    expect(find.text('暂无汇率'), findsOneWidget);
+    expect(find.text('没有汇率的币种也可以点按手动设置。'), findsOneWidget);
+
+    await tapAndSettle(tester, find.text('暂无汇率'));
+    await tester.enterText(find.byType(TextField), '7.2');
+    await tapAndSettle(tester, find.text('保存'));
+    expect(find.text('1 USD = 7.20 CNY'), findsOneWidget);
+    expect(find.text('手动'), findsOneWidget);
+    final rates = await RateRepository(db, LocalSettings(db)).current('CNY');
+    expect(rates.convertMinor(100, 'USD', 'CNY'), 720);
+
+    await tapAndSettle(tester, find.text('1 USD = 7.20 CNY'));
+    await tapAndSettle(tester, find.text('清除手动汇率'));
+    expect(find.text('暂无汇率'), findsOneWidget);
     expect(find.text('手动'), findsNothing);
     await unmountScreens(tester);
   });
