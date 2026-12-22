@@ -1,19 +1,26 @@
 import 'package:flutter/material.dart';
 
-import '../../../app/l10n/l10n.dart';
-import '../../../app/theme/ebb_colors.dart';
-import '../../../app/theme/ebb_type.dart';
+import '../theme/ebb_colors.dart';
+import '../theme/ebb_type.dart';
 
-/// 「附件」 above the card, with 「＋ 添加」 on the right once there is
-/// something in it ([onAdd] not null).
-class AttachmentsHeader extends StatelessWidget {
-  const AttachmentsHeader({super.key, this.onAdd});
+/// A card title (with optional [count] beside it) and 「＋ [addLabel]」 on
+/// the right once the card has content ([onAdd] not null).
+class SectionAddHeader extends StatelessWidget {
+  const SectionAddHeader({
+    super.key,
+    required this.title,
+    this.count,
+    required this.addLabel,
+    this.onAdd,
+  });
 
+  final String title;
+  final String? count;
+  final String addLabel;
   final VoidCallback? onAdd;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
     final c = context.colors;
     final style = EbbType.small.copyWith(fontWeight: EbbType.strong);
     // 标题行高 18，离卡片 8；添加按钮占满这 26，点按范围大一些。
@@ -22,13 +29,25 @@ class AttachmentsHeader extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.only(left: 4),
-            child: Text(
-              l10n.attachmentTitle,
-              style: style.copyWith(color: c.ink2),
+          Flexible(
+            child: Padding(
+              padding: const EdgeInsets.only(left: 4),
+              child: Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: style.copyWith(color: c.ink2),
+              ),
             ),
           ),
+          if (count case final count?)
+            Padding(
+              padding: const EdgeInsets.only(left: 8),
+              child: Text(
+                count,
+                style: EbbType.small.tabular.copyWith(color: c.ink2),
+              ),
+            ),
           const Spacer(),
           if (onAdd != null)
             TextButton(
@@ -45,7 +64,7 @@ class AttachmentsHeader extends StatelessWidget {
                 spacing: 4,
                 children: [
                   const Icon(Icons.add, size: 16),
-                  Text(l10n.attachmentAdd),
+                  Text(addLabel),
                 ],
               ),
             ),

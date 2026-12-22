@@ -5,6 +5,8 @@ import '../../../../app/format/money_text.dart';
 import '../../../../app/l10n/l10n.dart';
 import '../../../../app/theme/ebb_colors.dart';
 import '../../../../app/theme/ebb_type.dart';
+import '../../../../app/widgets/empty_add_row.dart';
+import '../../../../app/widgets/section_add_header.dart';
 import '../../../../app/widgets/surface_card.dart';
 import '../../../../data/database.dart';
 import '../../../payments/domain/payment_in_base.dart';
@@ -13,7 +15,7 @@ import 'payment_edit_sheet.dart';
 
 /// Every payment, newest first, with its base-currency amount at the
 /// rate recorded then (today's when none was); tap a row to edit or delete,
-/// or 「＋ 添加」 to add a manual one.
+/// or 「＋ 添加」 (inside when empty, in the header otherwise) to add one.
 class DetailPayments extends StatelessWidget {
   const DetailPayments({
     super.key,
@@ -40,65 +42,29 @@ class DetailPayments extends StatelessWidget {
     final c = context.colors;
     final locale = Localizations.localeOf(context).toString();
     final small = EbbType.small.tabular.copyWith(color: c.ink2);
-    final headerStyle = EbbType.small.tabular.copyWith(
-      fontWeight: EbbType.strong,
-      color: c.ink2,
+    void add() => showAddPaymentSheet(
+      context,
+      subscription: subscription,
+      rates: rates,
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SizedBox(
-          height: 26,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 8,
-            children: [
-              Flexible(
-                child: Padding(
-                  padding: const EdgeInsets.only(left: 4),
-                  child: Text(
-                    shared
-                        ? l10n.detailPaymentHistoryShare
-                        : l10n.detailPaymentHistory,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: headerStyle,
-                  ),
-                ),
-              ),
-              Text(l10n.detailPaymentCount(payments.length), style: small),
-              const Spacer(),
-              TextButton(
-                onPressed: () => showAddPaymentSheet(
-                  context,
-                  subscription: subscription,
-                  rates: rates,
-                ),
-                style: TextButton.styleFrom(
-                  foregroundColor: c.accent,
-                  minimumSize: const Size(0, 26),
-                  padding: const EdgeInsets.fromLTRB(12, 0, 4, 8),
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  textStyle: headerStyle,
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: 4,
-                  children: [
-                    const Icon(Icons.add, size: 16),
-                    Text(l10n.detailPaymentAdd),
-                  ],
-                ),
-              ),
-            ],
-          ),
+        SectionAddHeader(
+          title: shared
+              ? l10n.detailPaymentHistoryShare
+              : l10n.detailPaymentHistory,
+          count: l10n.detailPaymentCount(payments.length),
+          addLabel: l10n.detailPaymentAdd,
+          onAdd: payments.isEmpty ? null : add,
         ),
         SurfaceCard(
           children: [
             if (payments.isEmpty)
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Text(l10n.detailNoPayments, style: small),
+              EmptyAddRow(
+                text: l10n.detailNoPayments,
+                addLabel: l10n.detailPaymentAdd,
+                onAdd: add,
               ),
             for (final p in payments)
               InkWell(

@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/l10n/l10n.dart';
+import '../../../app/widgets/empty_add_row.dart';
+import '../../../app/widgets/section_add_header.dart';
 import '../../../app/widgets/surface_card.dart';
 import 'add_receipts.dart';
-import 'attachments_header.dart';
-import 'empty_receipts.dart';
 import 'receipt_actions.dart';
 import 'receipt_file_row.dart';
 import 'receipt_providers.dart';
@@ -23,10 +24,15 @@ class AttachmentsSection extends ConsumerWidget {
     final receipts = ref.watch(receiptsProvider(subscriptionId)).value;
     if (receipts == null) return const SizedBox.shrink();
     void add() => ref.addReceipts(context, subscriptionId);
+    final l10n = context.l10n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AttachmentsHeader(onAdd: receipts.isEmpty ? null : add),
+        SectionAddHeader(
+          title: l10n.attachmentTitle,
+          addLabel: l10n.attachmentAdd,
+          onAdd: receipts.isEmpty ? null : add,
+        ),
         SurfaceCard(
           children: [
             if (receipts.images.isNotEmpty)
@@ -44,7 +50,12 @@ class AttachmentsSection extends ConsumerWidget {
                 onOpen: () => ref.openReceipt(context, file),
                 onMenu: () => ref.showReceiptMenu(context, file),
               ),
-            if (receipts.isEmpty) EmptyReceipts(onAdd: add),
+            if (receipts.isEmpty)
+              EmptyAddRow(
+                text: l10n.attachmentEmpty,
+                addLabel: l10n.attachmentAdd,
+                onAdd: add,
+              ),
           ],
         ),
       ],

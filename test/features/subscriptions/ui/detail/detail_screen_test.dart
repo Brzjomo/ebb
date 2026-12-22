@@ -204,6 +204,20 @@ void main() {
     await seedSubscriptions(tester, db, [flix]);
     await open(tester, 'Flix');
     expect(find.text('共 0 笔'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(DetailPayments),
+        matching: find.byType(OutlinedButton),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byType(DetailPayments),
+        matching: find.byType(TextButton),
+      ),
+      findsNothing,
+    );
 
     await tester.tap(
       find.descendant(
@@ -240,6 +254,20 @@ void main() {
     expect(row.amountMinor, 500);
     expect(row.currency, 'USD');
     expect(find.text('共 1 笔'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(DetailPayments),
+        matching: find.byType(OutlinedButton),
+      ),
+      findsNothing,
+    );
+    expect(
+      find.descendant(
+        of: find.byType(DetailPayments),
+        matching: find.byType(TextButton),
+      ),
+      findsOneWidget,
+    );
     expect(
       find.descendant(
         of: find.byType(DetailPayments),
