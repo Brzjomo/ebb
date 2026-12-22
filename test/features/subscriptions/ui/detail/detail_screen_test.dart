@@ -1,5 +1,7 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:ebb/app/shell/bottom_tabs.dart';
+import 'package:ebb/app/widgets/add_button.dart';
+import 'package:ebb/app/widgets/section_add_header.dart';
 import 'package:ebb/core/local_date.dart';
 import 'package:ebb/data/database.dart';
 import 'package:ebb/data/enums.dart';
@@ -207,14 +209,14 @@ void main() {
     expect(
       find.descendant(
         of: find.byType(DetailPayments),
-        matching: find.byType(OutlinedButton),
+        matching: find.byType(AddButton),
       ),
       findsOneWidget,
     );
     expect(
       find.descendant(
-        of: find.byType(DetailPayments),
-        matching: find.byType(TextButton),
+        of: find.byType(SectionAddHeader),
+        matching: find.byType(AddButton),
       ),
       findsNothing,
     );
@@ -257,14 +259,14 @@ void main() {
     expect(
       find.descendant(
         of: find.byType(DetailPayments),
-        matching: find.byType(OutlinedButton),
+        matching: find.byType(AddButton),
       ),
-      findsNothing,
+      findsOneWidget,
     );
     expect(
       find.descendant(
-        of: find.byType(DetailPayments),
-        matching: find.byType(TextButton),
+        of: find.byType(SectionAddHeader),
+        matching: find.byType(AddButton),
       ),
       findsOneWidget,
     );
