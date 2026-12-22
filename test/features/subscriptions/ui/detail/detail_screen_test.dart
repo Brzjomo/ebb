@@ -192,6 +192,64 @@ void main() {
     await unmountEbb(tester);
   });
 
+  testWidgets('a manual payment can be added from the detail page', (
+    tester,
+  ) async {
+    final flix = seedable(
+      'Flix',
+      priceMinor: 1500,
+      currency: 'USD',
+      next: inDays(10),
+    ).copyWith(myShareMinor: const Value(500));
+    await seedSubscriptions(tester, db, [flix]);
+    await open(tester, 'Flix');
+    expect(find.text('共 0 笔'), findsOneWidget);
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(DetailPayments),
+        matching: find.text('添加'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('添加付款记录'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(PaymentEditForm),
+        matching: find.text('删除'),
+      ),
+      findsNothing,
+    );
+    expect(
+      find.descendant(
+        of: find.byType(PaymentEditForm),
+        matching: find.widgetWithText(TextField, '5.00'),
+      ),
+      findsOneWidget,
+    );
+    final saveLabel = MaterialLocalizations.of(
+      tester.element(find.byType(PaymentEditForm)),
+    ).saveButtonLabel;
+    await tester.tap(find.widgetWithText(FilledButton, saveLabel));
+    await settleWrites(tester);
+
+    final row = (await tester.runAsync(
+      () => db.select(db.payments).getSingle(),
+    ))!;
+    expect(row.origin, PaymentOrigin.manual);
+    expect(row.amountMinor, 500);
+    expect(row.currency, 'USD');
+    expect(find.text('共 1 笔'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(DetailPayments),
+        matching: find.text('\$5.00'),
+      ),
+      findsOneWidget,
+    );
+    await unmountEbb(tester);
+  });
+
   testWidgets('a manual renewal due is marked paid', (tester) async {
     final gym = seedable('Gym', autoRenew: false);
     await seedSubscriptions(tester, db, [gym]);

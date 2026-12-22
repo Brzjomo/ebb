@@ -61,6 +61,29 @@
   },
   "editNoNextCharge": "设置下次扣费日",
   "editChargeTodayNote": "保存时会记录今天一笔付款",
+  "editBackfillPayments": "补记过往付款",
+  "editBackfillHintSingle": "将补记 1 笔（{date}），按当前价格与汇率",
+  "@editBackfillHintSingle": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "editBackfillHint": "将补记 {count} 笔（{from} 至 {to}），按当前价格与汇率",
+  "@editBackfillHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
   "editMonthlyAbout": "月均 ≈ {amount}",
   "@editMonthlyAbout": {
     "placeholders": {
@@ -617,6 +640,8 @@
   },
   "detailNoPayments": "还没有付款记录",
   "detailEditPayment": "编辑付款记录",
+  "detailAddPayment": "添加付款记录",
+  "detailPaymentAdd": "添加",
   "detailPaymentDate": "日期",
   "detailPaymentAmount": "金额（{currency}）",
   "@detailPaymentAmount": {

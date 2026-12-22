@@ -39,6 +39,9 @@ class _EditFormViewState extends ConsumerState<EditFormView> {
   /// Deleted: leaving needs no unsaved-changes check.
   var _deleted = false;
 
+  /// Records past charges from start date when creating a subscription.
+  var _backfill = true;
+
   bool get _dirty => _form != widget.start.form;
 
   void _update(EditForm Function(EditForm form) change) =>
@@ -48,7 +51,7 @@ class _EditFormViewState extends ConsumerState<EditFormView> {
     if (formErrors(_form).isNotEmpty) return setState(() => _tried = true);
     setState(() => _saving = true);
     try {
-      await saveForm(ref, _form, widget.subscriptionId);
+      await saveForm(ref, _form, widget.subscriptionId, backfill: _backfill);
     } on Object {
       if (!mounted) return;
       setState(() => _saving = false);
@@ -105,6 +108,8 @@ class _EditFormViewState extends ConsumerState<EditFormView> {
           binding: binding,
           reminders: widget.start.reminders,
           isNew: widget.subscriptionId == null,
+          backfill: _backfill,
+          onBackfillChanged: (on) => setState(() => _backfill = on),
           onDelete: switch (widget.subscriptionId) {
             final id? => () => _delete(id),
             null => null,

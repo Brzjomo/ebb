@@ -80,6 +80,7 @@ class DetailBody extends ConsumerWidget {
           if (changes.length > 1) DetailPriceChanges(segments: changes),
           AttachmentsSection(subscriptionId: s.id),
           DetailPayments(
+            subscription: s,
             payments: payments,
             rates: money.rates,
             shared: s.myShareMinor != null,

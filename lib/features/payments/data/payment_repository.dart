@@ -1,7 +1,9 @@
 import 'package:drift/drift.dart';
 
+import '../../../core/ids.dart';
 import '../../../core/local_date.dart';
 import '../../../data/database.dart';
+import '../../../data/enums.dart';
 import '../../../data/missing_rows.dart';
 import '../domain/payment_run.dart';
 
@@ -65,6 +67,33 @@ class PaymentRepository {
           await _db.writer.update(_db.subscriptions, subscriptionId, patch);
         }
       });
+
+  /// Adds a manual payment with a new ID (never collides with automatic
+  /// IDs on the same day).
+  Future<String> add({
+    required String subscriptionId,
+    required DateTime paidOn,
+    required int amountMinor,
+    required String currency,
+    String? rateToBase,
+    String? baseCurrency,
+  }) async {
+    final id = newId();
+    await _db.writer.insert(
+      _db.payments,
+      PaymentsCompanion.insert(
+        id: id,
+        subscriptionId: subscriptionId,
+        paidOn: paidOn.dateOnly,
+        amountMinor: amountMinor,
+        currency: currency,
+        origin: PaymentOrigin.manual,
+        rateToBase: Value(rateToBase),
+        baseCurrency: Value(baseCurrency),
+      ),
+    );
+    return id;
+  }
 
   /// Changes the date and amount of [id]; keeps its ID, origin and rate so
   /// automatic payments do not recreate the original charge.

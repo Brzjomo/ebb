@@ -37,6 +37,27 @@ void main() {
     expect(await payments.idsFor('s1'), {'p1', 'p2', 'p3'});
   });
 
+  test('add inserts a manual payment with a fresh ID', () async {
+    await payments.insertNew([paid('p1', 1)]);
+    final addedId = await payments.add(
+      subscriptionId: 's1',
+      paidOn: DateTime.utc(2026, 10, 1),
+      amountMinor: 999,
+      currency: 'USD',
+      rateToBase: '0.125',
+      baseCurrency: 'CNY',
+    );
+    expect(addedId, isNot('p1'));
+    final live = await payments.watchFor('s1').first;
+    expect(live, hasLength(2));
+    final added = live.singleWhere((p) => p.id == addedId);
+    expect(added.origin, PaymentOrigin.manual);
+    expect(added.amountMinor, 999);
+    expect(added.currency, 'USD');
+    expect(added.rateToBase, '0.125');
+    expect(added.baseCurrency, 'CNY');
+  });
+
   test('update changes date and amount, keeping ID, origin and rate', () async {
     await payments.insertNew([
       paid('p1', 1).copyWith(

@@ -182,7 +182,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('保存时会记录今天一笔付款'), findsOneWidget);
 
-      // 首次扣费改成两天前：按月推到下月，不再记录今天。
+      // 首次扣费改成两天前：按月推到下月，不再记录今天，默认开启补记开关。
       await tester.tap(find.text('2026-10-12'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('10').last);
@@ -192,6 +192,73 @@ void main() {
       await tester.tap(find.text(okLabel));
       await tester.pumpAndSettle();
       expect(find.text('保存时会记录今天一笔付款'), findsNothing);
+      expect(find.text('补记过往付款'), findsOneWidget);
+      expect(find.text('将补记 1 笔（10月10日），按当前价格与汇率'), findsOneWidget);
+      await closeEditor(tester);
+    });
+  });
+
+  testWidgets('backfills past charges by default, or skips when turned off', (
+    tester,
+  ) async {
+    await withClock(Clock.fixed(now), () async {
+      await openEditor(tester, db);
+      await typeInto(tester, '名称', 'Cloud');
+      await typeInto(tester, '价格', '15');
+
+      // 首次扣费改为 2026-07-01：补记 7/1、8/1、9/1、10/1 共 4 笔。
+      await tester.tap(find.text('2026-10-12'));
+      await tester.pumpAndSettle();
+      for (var i = 0; i < 3; i++) {
+        await tester.tap(find.byTooltip('上个月'));
+        await tester.pumpAndSettle();
+      }
+      await tester.tap(
+        find.descendant(
+          of: find.byType(CalendarDatePicker),
+          matching: find.text('1'),
+        ),
+      );
+      final okLabel = MaterialLocalizations.of(
+        tester.element(find.byType(CalendarDatePicker)),
+      ).okButtonLabel;
+      await tester.tap(find.text(okLabel));
+      await tester.pumpAndSettle();
+      expect(find.text('补记过往付款'), findsOneWidget);
+      expect(find.text('将补记 4 笔（7月1日 至 10月1日），按当前价格与汇率'), findsOneWidget);
+
+      await tester.tap(find.text('保存'));
+      await settleJobs(tester);
+      final payments = await read(tester, () => db.select(db.payments).get());
+      expect(payments.map((p) => p.paidOn).toList()..sort(), [
+        utcDate(2026, 7, 1),
+        utcDate(2026, 8, 1),
+        utcDate(2026, 9, 1),
+        utcDate(2026, 10, 1),
+      ]);
+      expect((await saved(tester)).single.nextDate, utcDate(2026, 11, 1));
+      await closeEditor(tester);
+    });
+  });
+
+  testWidgets('skips backfill when the switch is turned off', (tester) async {
+    await withClock(Clock.fixed(now), () async {
+      await openEditor(tester, db);
+      await typeInto(tester, '名称', 'Cloud');
+      await typeInto(tester, '价格', '15');
+      await tester.tap(find.text('2026-10-12'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('10').last);
+      final okLabel = MaterialLocalizations.of(
+        tester.element(find.byType(CalendarDatePicker)),
+      ).okButtonLabel;
+      await tester.tap(find.text(okLabel));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('补记过往付款'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('保存'));
+      await settleJobs(tester);
+      expect(await read(tester, () => db.select(db.payments).get()), isEmpty);
       await closeEditor(tester);
     });
   });

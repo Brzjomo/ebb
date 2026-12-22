@@ -26,6 +26,29 @@
   "editNextCharge": "Next charge {date}",
   "editNoNextCharge": "Set the next charge",
   "editChargeTodayNote": "Saving will record a payment for today",
+  "editBackfillPayments": "Record past payments",
+  "editBackfillHintSingle": "Adds 1 payment ({date}) at the current price and rate",
+  "@editBackfillHintSingle": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "editBackfillHint": "Adds {count} payments ({from} to {to}) at the current price and rate",
+  "@editBackfillHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
   "editMonthlyAbout": "≈ {amount} a month",
   "editAutoRenew": "Auto-renew",
   "editAutoRenewHint": "Records each charge when due; when off, you confirm each one",
@@ -207,6 +230,8 @@
   "detailPaymentCount": "{count, plural, =1{1 payment} other{{count} payments}}",
   "detailNoPayments": "No payments yet",
   "detailEditPayment": "Edit payment",
+  "detailAddPayment": "Add payment",
+  "detailPaymentAdd": "Add",
   "detailPaymentDate": "Date",
   "detailPaymentAmount": "Amount ({currency})",
   "@detailPaymentAmount": {

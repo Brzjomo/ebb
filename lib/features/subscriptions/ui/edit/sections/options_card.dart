@@ -4,6 +4,7 @@ import '../../../../../app/l10n/l10n.dart';
 import '../../../../../app/widgets/surface_card.dart';
 import '../../../../reminders/domain/planned_reminder.dart';
 import '../form/form_binding.dart';
+import 'backfill_row.dart';
 import 'offer_fields.dart';
 import 'option_row.dart';
 import 'reminder_fields.dart';
@@ -11,18 +12,36 @@ import 'reminder_fields.dart';
 /// The switches under the price: renewal, trial and intro offer (recurring
 /// only), sharing, reimbursement, reminders (recurring only).
 class OptionsCard extends StatelessWidget {
-  const OptionsCard({super.key, required this.binding, required this.defaults});
+  const OptionsCard({
+    super.key,
+    required this.binding,
+    required this.defaults,
+    this.isNew = false,
+    this.backfill = false,
+    this.onBackfillChanged,
+  });
 
   final FormBinding binding;
 
   /// What a reminder without its own days and time follows.
   final ReminderDefaults defaults;
+  final bool isNew;
+  final bool backfill;
+  final ValueChanged<bool>? onBackfillChanged;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final form = binding.form;
     final recurring = form.recurring;
+    final pastRow = isNew && onBackfillChanged != null
+        ? backfillRow(
+            context,
+            form: form,
+            value: backfill,
+            onChanged: onBackfillChanged!,
+          )
+        : null;
     return SurfaceCard(
       children: [
         if (recurring) ...[
@@ -32,6 +51,7 @@ class OptionsCard extends StatelessWidget {
             value: form.autoRenew,
             onChanged: (on) => binding.update((f) => f.copyWith(autoRenew: on)),
           ),
+          ?pastRow,
           OptionRow(
             label: l10n.editTrial,
             hint: l10n.editTrialHint,
