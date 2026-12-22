@@ -168,4 +168,31 @@ void main() {
       await closeEditor(tester);
     });
   });
+
+  testWidgets("notes when saving will record today's charge", (tester) async {
+    await withClock(Clock.fixed(now), () async {
+      await openEditor(tester, db);
+      expect(find.text('保存时会记录今天一笔付款'), findsOneWidget);
+
+      await tester.tap(find.text('自动续费'));
+      await tester.pumpAndSettle();
+      expect(find.text('保存时会记录今天一笔付款'), findsNothing);
+
+      await tester.tap(find.text('自动续费'));
+      await tester.pumpAndSettle();
+      expect(find.text('保存时会记录今天一笔付款'), findsOneWidget);
+
+      // 首次扣费改成两天前：按月推到下月，不再记录今天。
+      await tester.tap(find.text('2026-10-12'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('10').last);
+      final okLabel = MaterialLocalizations.of(
+        tester.element(find.byType(CalendarDatePicker)),
+      ).okButtonLabel;
+      await tester.tap(find.text(okLabel));
+      await tester.pumpAndSettle();
+      expect(find.text('保存时会记录今天一笔付款'), findsNothing);
+      await closeEditor(tester);
+    });
+  });
 }

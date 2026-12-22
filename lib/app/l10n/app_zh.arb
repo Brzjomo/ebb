@@ -60,6 +60,7 @@
     }
   },
   "editNoNextCharge": "设置下次扣费日",
+  "editChargeTodayNote": "保存时会记录今天一笔付款",
   "editMonthlyAbout": "月均 ≈ {amount}",
   "@editMonthlyAbout": {
     "placeholders": {
@@ -615,6 +616,18 @@
     }
   },
   "detailNoPayments": "还没有付款记录",
+  "detailEditPayment": "编辑付款记录",
+  "detailPaymentDate": "日期",
+  "detailPaymentAmount": "金额（{currency}）",
+  "@detailPaymentAmount": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "detailDeletePaymentTitle": "删除这条付款记录？",
+  "detailDeletePaymentBody": "删除后不会再自动补记这一期。",
   "detailInfo": "信息",
   "detailCategoryName": "品类",
   "detailTags": "标签",

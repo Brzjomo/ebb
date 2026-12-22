@@ -25,6 +25,7 @@
   "editPurchaseDate": "Purchase date",
   "editNextCharge": "Next charge {date}",
   "editNoNextCharge": "Set the next charge",
+  "editChargeTodayNote": "Saving will record a payment for today",
   "editMonthlyAbout": "≈ {amount} a month",
   "editAutoRenew": "Auto-renew",
   "editAutoRenewHint": "Records each charge when due; when off, you confirm each one",
@@ -205,6 +206,18 @@
   "detailPaymentHistoryShare": "Payments · my share",
   "detailPaymentCount": "{count, plural, =1{1 payment} other{{count} payments}}",
   "detailNoPayments": "No payments yet",
+  "detailEditPayment": "Edit payment",
+  "detailPaymentDate": "Date",
+  "detailPaymentAmount": "Amount ({currency})",
+  "@detailPaymentAmount": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "detailDeletePaymentTitle": "Delete this payment?",
+  "detailDeletePaymentBody": "This charge will not be recorded automatically again.",
   "detailInfo": "Details",
   "detailCategoryName": "Category",
   "detailTags": "Tags",

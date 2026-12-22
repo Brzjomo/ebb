@@ -37,6 +37,32 @@ void main() {
     expect(await payments.idsFor('s1'), {'p1', 'p2', 'p3'});
   });
 
+  test('update changes date and amount, keeping ID, origin and rate', () async {
+    await payments.insertNew([
+      paid('p1', 1).copyWith(
+        currency: const Value('USD'),
+        rateToBase: const Value('0.125'),
+        baseCurrency: const Value('CNY'),
+      ),
+    ]);
+    final before = (await db.select(db.payments).getSingle()).updatedAt;
+    await payments.update(
+      'p1',
+      paidOn: DateTime.utc(2026, 9, 28),
+      amountMinor: 1999,
+    );
+    final row = await db.select(db.payments).getSingle();
+    expect(row.id, 'p1');
+    expect(row.paidOn, DateTime.utc(2026, 9, 28));
+    expect(row.amountMinor, 1999);
+    expect(row.currency, 'USD');
+    expect(row.origin, PaymentOrigin.auto);
+    expect(row.rateToBase, '0.125');
+    expect(row.baseCurrency, 'CNY');
+    expect(row.updatedAt.compareTo(before), greaterThan(0));
+    expect(await payments.insertNew([paid('p1', 1)]), 0);
+  });
+
   test('delete is soft and restamps', () async {
     await payments.insertNew([paid('p1', 1)]);
     final before = (await db.select(db.payments).getSingle()).updatedAt;

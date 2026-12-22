@@ -17,9 +17,10 @@ import 'next_charge_line.dart';
 /// Recurring or one-time, currency and price, then the cycle and first
 /// charge (or the purchase date).
 class PriceSection extends StatelessWidget {
-  const PriceSection({super.key, required this.binding});
+  const PriceSection({super.key, required this.binding, this.isNew = false});
 
   final FormBinding binding;
+  final bool isNew;
 
   Future<void> _pickCurrency(BuildContext context) async {
     final code = await pickCurrency(context, binding.form.currency);
@@ -77,7 +78,7 @@ class PriceSection extends StatelessWidget {
           ),
           if (form.recurring) ...[
             CycleFields(binding: binding),
-            NextChargeLine(binding: binding),
+            NextChargeLine(binding: binding, isNew: isNew),
           ] else
             LabeledField(
               label: l10n.editPurchaseDate,

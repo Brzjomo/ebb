@@ -104,6 +104,7 @@ class _EditFormViewState extends ConsumerState<EditFormView> {
         body: EditFormBody(
           binding: binding,
           reminders: widget.start.reminders,
+          isNew: widget.subscriptionId == null,
           onDelete: switch (widget.subscriptionId) {
             final id? => () => _delete(id),
             null => null,

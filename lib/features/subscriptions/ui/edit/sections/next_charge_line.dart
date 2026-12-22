@@ -16,9 +16,10 @@ import '../form/form_binding.dart';
 /// 「下次扣费 10月22日 · 11 天后 · 月均 ≈ ¥36.66」; the date opens a picker,
 /// and a picked date stays put when the inputs above change.
 class NextChargeLine extends ConsumerWidget {
-  const NextChargeLine({super.key, required this.binding});
+  const NextChargeLine({super.key, required this.binding, this.isNew = false});
 
   final FormBinding binding;
+  final bool isNew;
 
   Future<void> _pick(BuildContext context) async {
     final shown = binding.form.nextDate ?? today();
@@ -43,7 +44,14 @@ class NextChargeLine extends ConsumerWidget {
     final next = binding.form.nextDate;
     final days = next?.difference(now).inDays;
     final monthly = _monthlyText(ref);
-    return Wrap(
+    final form = binding.form;
+    final inTrial =
+        form.trial &&
+        form.trialEndsOn != null &&
+        next != null &&
+        next.isBefore(form.trialEndsOn!);
+    final chargesToday = isNew && form.autoRenew && next == now && !inTrial;
+    final line = Wrap(
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         InkWell(
@@ -65,6 +73,15 @@ class NextChargeLine extends ConsumerWidget {
           ),
         if (monthly != null)
           Text(' · ${l10n.editMonthlyAbout(monthly)}', style: style),
+      ],
+    );
+    if (!chargesToday) return line;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 2,
+      children: [
+        line,
+        Text(l10n.editChargeTodayNote, style: style),
       ],
     );
   }

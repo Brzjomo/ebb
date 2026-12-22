@@ -18,11 +18,13 @@ class EditFormBody extends StatelessWidget {
     super.key,
     required this.binding,
     required this.reminders,
+    this.isNew = false,
     this.onDelete,
   });
 
   final FormBinding binding;
   final ReminderDefaults reminders;
+  final bool isNew;
   final VoidCallback? onDelete;
 
   @override
@@ -34,7 +36,7 @@ class EditFormBody extends StatelessWidget {
         const SizedBox(height: 20),
         CardSection(
           title: context.l10n.editPriceSection,
-          children: [PriceSection(binding: binding)],
+          children: [PriceSection(binding: binding, isNew: isNew)],
         ),
         const SizedBox(height: 8),
         OptionsCard(binding: binding, defaults: reminders),

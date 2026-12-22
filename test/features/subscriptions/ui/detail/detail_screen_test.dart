@@ -1,9 +1,12 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:ebb/app/shell/bottom_tabs.dart';
+import 'package:ebb/core/local_date.dart';
 import 'package:ebb/data/database.dart';
 import 'package:ebb/data/enums.dart';
 import 'package:ebb/data/seed/categories.dart';
 import 'package:ebb/features/subscriptions/data/tag_repository.dart';
+import 'package:ebb/features/subscriptions/ui/detail/detail_payments.dart';
+import 'package:ebb/features/subscriptions/ui/detail/payment_edit_form.dart';
 import 'package:ebb/features/subscriptions/ui/edit/edit_subscription_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -74,6 +77,114 @@ void main() {
     expect(find.text('+15.4%'), findsOneWidget);
     expect(find.text('共 2 笔'), findsOneWidget);
     expect(find.text('¥13.00'), findsNWidgets(2), reason: 'change and row');
+    await unmountEbb(tester);
+  });
+
+  testWidgets('a payment can be edited (date and amount)', (tester) async {
+    final next = inDays(29);
+    final cloud = seedable(
+      'Cloud',
+      priceMinor: 1000,
+      currency: 'USD',
+      next: next,
+    );
+    await seedSubscriptions(tester, db, [cloud]);
+    await seedPayment(tester, db, cloud, utcDate(2026, 12, 22), 999);
+    await open(tester, 'Cloud');
+    expect(find.text('价格变动'), findsOneWidget);
+    expect(find.text('+0.1%'), findsOneWidget);
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(DetailPayments),
+        matching: find.text('\$9.99'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('编辑付款记录'), findsOneWidget);
+    expect(find.text('金额（USD）'), findsOneWidget);
+
+    // 负数拦截，不保存。
+    final amountField = find.descendant(
+      of: find.byType(PaymentEditForm),
+      matching: find.byType(TextField),
+    );
+    final saveLabel = MaterialLocalizations.of(
+      tester.element(find.byType(PaymentEditForm)),
+    ).saveButtonLabel;
+    await tester.enterText(amountField, '-1');
+    await tester.tap(find.widgetWithText(FilledButton, saveLabel));
+    await tester.pump();
+    expect(find.text('请输入 0 或以上的金额'), findsOneWidget);
+
+    // 改日期和金额。
+    await tester.tap(find.text('2026-12-22'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('20').last);
+    final okLabel = MaterialLocalizations.of(
+      tester.element(find.byType(CalendarDatePicker)),
+    ).okButtonLabel;
+    await tester.tap(find.text(okLabel));
+    await tester.pumpAndSettle();
+    await tester.enterText(amountField, '10');
+    await tester.tap(find.widgetWithText(FilledButton, saveLabel));
+    await settleWrites(tester);
+
+    final payment = (await tester.runAsync(
+      () => db.select(db.payments).getSingle(),
+    ))!;
+    expect(payment.paidOn, utcDate(2026, 12, 20));
+    expect(payment.amountMinor, 1000);
+    expect((await storedRow(tester, db, cloud.id)).nextDate, next);
+    expect(find.text('价格变动'), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byType(DetailPayments),
+        matching: find.text('\$10.00'),
+      ),
+      findsOneWidget,
+    );
+    await unmountEbb(tester);
+  });
+
+  testWidgets('a payment is deleted softly after asking', (tester) async {
+    final next = inDays(29);
+    final cloud = seedable(
+      'Cloud',
+      priceMinor: 1000,
+      currency: 'USD',
+      next: next,
+    );
+    await seedSubscriptions(tester, db, [cloud]);
+    await seedPayment(tester, db, cloud, utcDate(2026, 12, 22), 999);
+    await open(tester, 'Cloud');
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(DetailPayments),
+        matching: find.text('\$9.99'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(PaymentEditForm),
+        matching: find.text('删除'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('删除这条付款记录？'), findsOneWidget);
+    await tester.tap(find.widgetWithText(TextButton, '删除').last);
+    await settleWrites(tester);
+
+    final row = (await tester.runAsync(
+      () => db.select(db.payments).getSingle(),
+    ))!;
+    expect(row.deleted, isTrue);
+    expect((await storedRow(tester, db, cloud.id)).nextDate, next);
+    expect(find.text('共 0 笔'), findsOneWidget);
+    expect(find.text('还没有付款记录'), findsOneWidget);
+    expect(find.text('价格变动'), findsNothing);
     await unmountEbb(tester);
   });
 

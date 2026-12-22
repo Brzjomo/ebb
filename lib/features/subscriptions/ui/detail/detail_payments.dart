@@ -9,6 +9,7 @@ import '../../../../app/widgets/card_section.dart';
 import '../../../../data/database.dart';
 import '../../../payments/domain/payment_in_base.dart';
 import '../../../rates/domain/exchange_rates.dart';
+import 'payment_edit_sheet.dart';
 
 /// Every payment, newest first, with its base-currency amount at the
 /// rate recorded then (today's when none was).
@@ -48,31 +49,36 @@ class DetailPayments extends StatelessWidget {
             child: Text(l10n.detailNoPayments, style: small),
           ),
         for (final p in payments)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    dayText(locale, p.paidOn, today),
-                    style: EbbType.body.tabular.copyWith(color: c.ink),
-                  ),
-                ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      moneyText(p.amountMinor, p.currency),
-                      style: EbbType.body.tabular.copyWith(
-                        color: c.ink,
-                        fontWeight: EbbType.strong,
-                      ),
+          InkWell(
+            onTap: () => showPaymentEditSheet(context, p),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      dayText(locale, p.paidOn, today),
+                      style: EbbType.body.tabular.copyWith(color: c.ink),
                     ),
-                    if (_inBase(l10n, p) case final base?)
-                      Text(base, style: small),
-                  ],
-                ),
-              ],
+                  ),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(
+                        moneyText(p.amountMinor, p.currency),
+                        style: EbbType.body.tabular.copyWith(
+                          color: c.ink,
+                          fontWeight: EbbType.strong,
+                        ),
+                      ),
+                      if (_inBase(l10n, p) case final base?)
+                        Text(base, style: small),
+                    ],
+                  ),
+                  const SizedBox(width: 4),
+                  Icon(Icons.chevron_right, size: 18, color: c.ink3),
+                ],
+              ),
             ),
           ),
       ],

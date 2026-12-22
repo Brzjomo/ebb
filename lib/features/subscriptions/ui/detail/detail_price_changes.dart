@@ -30,9 +30,11 @@ class DetailPriceChanges extends StatelessWidget {
             segment.fromNextCharge
                 ? l10n.detailFromNextCharge
                 : l10n.detailSince(monthText(locale, segment.from)),
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
+            trailing: Wrap(
+              alignment: WrapAlignment.end,
+              crossAxisAlignment: WrapCrossAlignment.center,
               spacing: 8,
+              runSpacing: 2,
               children: [
                 if (segment.changePercent case final change?)
                   Text(

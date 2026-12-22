@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 
+import '../../../core/local_date.dart';
 import '../../../data/database.dart';
 import '../../../data/missing_rows.dart';
 import '../domain/payment_run.dart';
@@ -64,6 +65,21 @@ class PaymentRepository {
           await _db.writer.update(_db.subscriptions, subscriptionId, patch);
         }
       });
+
+  /// Changes the date and amount of [id]; keeps its ID, origin and rate so
+  /// automatic payments do not recreate the original charge.
+  Future<void> update(
+    String id, {
+    required DateTime paidOn,
+    required int amountMinor,
+  }) => _db.writer.update(
+    _db.payments,
+    id,
+    PaymentsCompanion(
+      paidOn: Value(paidOn.dateOnly),
+      amountMinor: Value(amountMinor),
+    ),
+  );
 
   Future<void> delete(String id) => _db.writer.delete(_db.payments, id);
 
